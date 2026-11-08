@@ -1,0 +1,680 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Mão Elegante</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mão Elegante">
+<meta name="theme-color" content="#06262c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<style>
+:root{--u:1vmin}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#06262c;overscroll-behavior:none;touch-action:none;position:fixed;width:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Helvetica Neue",Helvetica,Arial,sans-serif;color:#fff}
+img{-webkit-user-drag:none;pointer-events:none}
+
+/* ---------- CENA DA MÃO ---------- */
+#scene{position:fixed;inset:0;overflow:hidden}
+#felt{position:absolute;inset:0;background-color:#0b4750;
+  background-image:radial-gradient(ellipse 68% 52% at 50% 44%,#1f9aa3 0%,#157982 34%,#0c505a 66%,#062a31 100%)}
+#stage{position:absolute;left:0;top:0;width:1536px;height:2048px;transform-origin:0 0}
+#frame{position:absolute;left:0;top:0;width:1536px;height:2048px}
+#rig{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+#sleeve{position:absolute;left:-241px;width:482px;top:-4600px;height:4180px;
+  background:linear-gradient(90deg,#060607 0,#1b1b1e 18%,#2b2b30 38%,#202023 62%,#0d0d0f 88%,#040405 100%);
+  box-shadow:26px 34px 46px rgba(0,0,0,.5)}
+#hand{position:absolute;left:-400px;top:-700px;width:800px;height:1780px}
+#card{position:absolute;left:-350px;top:705px;width:700px;height:980px;border-radius:38px;display:none;
+  box-shadow:16px 24px 38px rgba(0,0,0,.55),2px 3px 6px rgba(0,0,0,.4)}
+#card svg{display:block;width:700px;height:980px}
+#hot{position:absolute;left:0;top:0;width:96px;height:96px;z-index:5}
+
+/* ---------- LOCKSCREEN ---------- */
+#lock{position:fixed;inset:0;z-index:10;transition:opacity .55s ease,transform .55s cubic-bezier(.2,.8,.2,1);overflow:hidden;background:#0a0d2a}
+#lock.gone{opacity:0;transform:scale(1.18);pointer-events:none}
+#lock.hidden{display:none}
+.wall{position:absolute;inset:-6%;transition:filter .5s ease,transform .5s ease;
+  background:
+   radial-gradient(62vmax 62vmax at 18% 12%,#4a78ff 0,transparent 62%),
+   radial-gradient(56vmax 56vmax at 88% 26%,#b24dff 0,transparent 64%),
+   radial-gradient(72vmax 72vmax at 26% 96%,#ff6b9d 0,transparent 62%),
+   radial-gradient(54vmax 54vmax at 92% 94%,#22d1ff 0,transparent 62%),
+   radial-gradient(40vmax 40vmax at 55% 55%,rgba(255,255,255,.10) 0,transparent 70%),
+   #0a0d2a}
+#lock.pass .wall{filter:blur(26px) brightness(.62);transform:scale(1.08)}
+.layer{position:absolute;inset:0;transition:opacity .38s ease,transform .45s cubic-bezier(.2,.8,.2,1)}
+#lockMain{opacity:1}
+#lock.pass #lockMain{opacity:0;transform:translateY(-6vh);pointer-events:none}
+#passWrap{opacity:0;pointer-events:none;transform:scale(1.04)}
+#lock.pass #passWrap{opacity:1;pointer-events:auto;transform:none}
+
+.sb{position:absolute;top:calc(1.5*var(--u));left:0;right:0;height:5vmin;padding:0 3.2vmin;display:flex;align-items:center;justify-content:flex-end;gap:1.3vmin;font-size:2.15vmin;font-weight:600;letter-spacing:.01em}
+.sb svg{height:2.3vmin;width:auto;fill:#fff}
+.lockicon{position:absolute;top:5.2vmin;left:50%;transform:translateX(-50%);width:3.1vmin;opacity:.95}
+.date{position:absolute;top:13.5vh;left:0;right:0;text-align:center;font-size:3.1vmin;font-weight:600;letter-spacing:.005em;opacity:.92;text-transform:none}
+.time{position:absolute;top:15.8vh;left:0;right:0;text-align:center;font-size:19vmin;font-weight:700;letter-spacing:-.01em;line-height:1.05;
+  background:linear-gradient(180deg,rgba(255,255,255,.98),rgba(255,255,255,.78));-webkit-background-clip:text;background-clip:text;color:transparent;font-variant-numeric:tabular-nums}
+.hint{position:absolute;bottom:7.4vmin;left:0;right:0;text-align:center;font-size:2.35vmin;font-weight:500;opacity:.85}
+.homebar{position:absolute;bottom:2.1vmin;left:50%;width:19vmin;height:.62vmin;border-radius:1vmin;background:rgba(255,255,255,.9);transform:translateX(-50%)}
+.chevron{position:absolute;bottom:11.4vmin;left:50%;transform:translateX(-50%);width:3.4vmin;opacity:.7;animation:bob 2.2s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-.9vmin)}}
+
+#passWrap .title{position:absolute;top:13.8vh;left:0;right:0;text-align:center;font-size:3.5vmin;font-weight:500}
+#dots{position:absolute;top:19.4vh;left:50%;transform:translateX(-50%);display:flex;gap:3.1vmin}
+#dots i{display:block;width:2.7vmin;height:2.7vmin;border-radius:50%;border:.28vmin solid #fff;transition:background .08s}
+#dots i.on{background:#fff}
+#dots.shake{animation:shake .5s cubic-bezier(.36,.07,.19,.97)}
+@keyframes shake{10%,90%{transform:translateX(calc(-50% - .8vmin))}20%,80%{transform:translateX(calc(-50% + 1.6vmin))}30%,50%,70%{transform:translateX(calc(-50% - 3vmin))}40%,60%{transform:translateX(calc(-50% + 3vmin))}}
+#pad{position:absolute;left:50%;top:27.5vh;transform:translateX(-50%);display:grid;grid-template-columns:repeat(3,11.4vmin);grid-auto-rows:11.4vmin;gap:2.7vmin 3.3vmin}
+.key{border-radius:50%;background:rgba(255,255,255,.17);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:background .12s,transform .12s;
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.key b{font-size:5.4vmin;font-weight:400;line-height:1}
+.key small{font-size:1.45vmin;font-weight:600;letter-spacing:.22em;margin-top:.3vmin;height:1.6vmin;opacity:.9;padding-left:.22em}
+.key.press{background:rgba(255,255,255,.55);transition:none}
+.key.empty{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;pointer-events:none}
+.pbtn{position:absolute;bottom:6.2vmin;font-size:2.7vmin;font-weight:500;padding:1.6vmin 2vmin}
+#emerg{left:calc(50% - 21vmin)}
+#cancel{right:calc(50% - 21vmin)}
+.pbtn:active{opacity:.5}
+@media (orientation:landscape){
+  .time{font-size:15vmin;top:12vh}
+}
+
+</style>
+</head>
+<body>
+
+<div id="scene">
+  <div id="felt"></div>
+  <div id="stage">
+    <div id="frame"></div>
+    <div id="rig">
+      <div id="card"></div>
+      <div id="sleeve"></div>
+      <img id="hand" alt="">
+    </div>
+  </div>
+  <div id="hot"></div>
+</div>
+
+<div id="lock">
+  <div class="wall"></div>
+
+  <div id="lockMain" class="layer">
+    <div class="sb">
+      <span>Wi-Fi</span>
+      <svg viewBox="0 0 17 12"><path d="M8.5 2.3c2.3 0 4.4.9 6 2.4l1.1-1.2C13.7 1.7 11.2.6 8.5.6S3.3 1.7 1.4 3.5l1.1 1.2c1.6-1.5 3.7-2.4 6-2.4zm0 3.4c1.4 0 2.7.5 3.7 1.5l1.1-1.2C11.9 4.7 10.3 4 8.5 4S5.1 4.7 3.7 6l1.1 1.2c1-1 2.3-1.5 3.7-1.5zm0 3.3c.6 0 1.2.2 1.6.7L8.5 11.4 6.9 9.7c.4-.5 1-.7 1.6-.7z"/></svg>
+      <span>100%</span>
+      <svg viewBox="0 0 27 13"><rect x=".5" y=".5" width="22" height="12" rx="3.5" fill="none" stroke="#fff" stroke-opacity=".5"/><rect x="2" y="2" width="19" height="9" rx="2.2"/><path d="M24.2 4.5v4c.8-.3 1.4-1.1 1.4-2s-.6-1.7-1.4-2z" fill-opacity=".55"/></svg>
+    </div>
+    <svg class="lockicon" viewBox="0 0 24 30" fill="#fff"><path d="M12 0C8 0 5 3 5 7v4H3.5C2.1 11 1 12.100 1 13.500v13C1 28 2.100 29 3.500 29h17c1.400 0 2.500-1 2.500-2.500v-13c0-1.400-1.100-2.500-2.500-2.500H19V7c0-4-3-7-7-7zm0 2.600c2.500 0 4.400 1.900 4.400 4.400v4H7.600V7c0-2.500 1.900-4.400 4.400-4.400z"/></svg>
+    <div class="date" id="date"></div>
+    <div class="time" id="time"></div>
+    <svg class="chevron" viewBox="0 0 36 14" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l14-8 14 8"/></svg>
+    <div class="hint">Deslize para cima para abrir</div>
+    <div class="homebar"></div>
+  </div>
+
+  <div id="passWrap" class="layer">
+    <div class="sb"><span>Wi-Fi</span>
+      <svg viewBox="0 0 17 12"><path d="M8.5 2.3c2.3 0 4.4.9 6 2.4l1.1-1.2C13.7 1.7 11.2.6 8.5.6S3.3 1.7 1.4 3.5l1.1 1.2c1.6-1.5 3.7-2.4 6-2.4zm0 3.4c1.4 0 2.7.5 3.7 1.5l1.1-1.2C11.900 4.700 10.300 4 8.500 4S5.100 4.700 3.700 6l1.100 1.200c1-1 2.300-1.500 3.700-1.500zm0 3.300c.6 0 1.200.2 1.600.7L8.500 11.400 6.900 9.700c.4-.5 1-.7 1.600-.7z"/></svg>
+      <span>100%</span>
+      <svg viewBox="0 0 27 13"><rect x=".5" y=".5" width="22" height="12" rx="3.5" fill="none" stroke="#fff" stroke-opacity=".5"/><rect x="2" y="2" width="19" height="9" rx="2.2"/><path d="M24.2 4.5v4c.8-.3 1.4-1.1 1.4-2s-.6-1.7-1.4-2z" fill-opacity=".55"/></svg></div>
+    <div class="title">Digite o código</div>
+    <div id="dots"><i></i><i></i><i></i><i></i></div>
+    <div id="pad"></div>
+    <div class="pbtn" id="emerg">Emergência</div>
+    <div class="pbtn" id="cancel">Cancelar</div>
+  </div>
+</div>
+
+<script>
+/* ===== Mão elegante (SVG gerado por código) =====
+   Coordenadas locais: x=0 centro do braço, y=0 linha do pulso, y>0 em direção aos dedos.
+   Mão esquerda, vista de cima (dorso), dedos para baixo. Polegar à esquerda. */
+function _hex(c){c=c.replace('#','');return [parseInt(c.substr(0,2),16),parseInt(c.substr(2,2),16),parseInt(c.substr(4,2),16)];}
+function _mix(a,b,t){const A=_hex(a),B=_hex(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('');}
+
+function _fingerPath(len,w0,w1,bend,startY){
+  const N=36,L=[],R=[];
+  for(let i=0;i<=N;i++){
+    const t=i/N, y=startY+(len-startY)*t;
+    const cx=bend*Math.pow(y/len,2)*len;
+    // largura: base -> ponta, leve inchaço nas articulações
+    let w=w0+(w1-w0)*Math.pow(Math.max(0,y/len),0.9);
+    w+=3.2*Math.sin(y/len*Math.PI*5.2);
+    L.push([cx-w/2,y]);R.push([cx+w/2,y]);
+  }
+  const cxe=bend*len, r=w1/2, cap=[];
+  for(let k=1;k<=24;k++){const a=Math.PI*k/24;cap.push([cxe-r*Math.cos(a),len+r*0.95*Math.sin(a)]);}
+  const pts=L.concat(cap).concat(R.reverse());
+  return 'M'+pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' L')+' Z';
+}
+
+function buildHandSVG(opt){
+  opt=opt||{};
+  const base=opt.skin||'#dba983';
+  const light=_mix(base,'#ffe9d4',0.45), hi=_mix(base,'#fff4e8',0.7);
+  const dark=_mix(base,'#6b3a20',0.38), deep=_mix(base,'#4a2412',0.62);
+  const nailC=_mix(base,'#ffd9d2',0.55), nailHi=_mix(base,'#ffffff',0.78);
+
+  // ---------- geometria ----------
+  const F=[ // dedos: x,y da base, ângulo (positivo = para a esquerda), comprimento, larguras, curvatura
+    {n:'idx',x:-190,y:566,a:3.5,len:392,w0:128,w1:104,b:-0.012},
+    {n:'mid',x:-56, y:554,a:0.6,len:446,w0:132,w1:106,b:0.004},
+    {n:'rng',x:77,  y:566,a:-2.6,len:408,w0:124,w1:100,b:0.010},
+    {n:'pnk',x:197, y:596,a:-6.5,len:296,w0:108,w1:86,b:0.016}
+  ];
+  const TH={x:-206,y:330,a:20,len:312,w0:150,w1:112,b:-0.018};
+  const T=(f,x,y)=>{const t=f.a*Math.PI/180;return [f.x+x*Math.cos(t)-y*Math.sin(t), f.y+x*Math.sin(t)+y*Math.cos(t)];};
+  const tp1=T(TH,-72,-70), tp2=T(TH,-66,60);
+  const thenar='M-176,-6 C-200,70 '+(tp1[0]+8)+','+(tp1[1]-90)+' '+tp1[0].toFixed(1)+','+tp1[1].toFixed(1)+' L'+tp2[0].toFixed(1)+','+tp2[1].toFixed(1)+' L-170,420 L-176,-6 Z';
+  const dorsum='M-176,-330 L-176,-4 C-200,70 -236,160 -247,252 C-258,330 -264,420 -258,500 C-257,540 -257,560 -254,580 '+
+    'C-190,608 -120,580 -60,570 C0,562 60,580 110,592 C150,600 190,602 249,594 '+
+    'C252,540 254,470 250,408 C236,290 206,150 178,-4 L178,-330 Z';
+
+  const fingerGroup=(f,visible,nofade)=>{
+    const p=_fingerPath(f.len,f.w0,f.w1,f.b,-60);
+    let s='<g transform="translate('+f.x+','+f.y+') rotate('+f.a+')">';
+    if(!visible){return s+'<path d="'+p+'"/></g>';}
+    s+=nofade?'<g>':'<g mask="url(#mFing)">';
+    s+='<path d="'+p+'" fill="url(#gFing)"/>';
+    s+='<path d="'+p+'" fill="url(#gFingV)"/>';
+    s+='</g>';
+    // vincos das articulações
+    const ys=[f.len*0.40,f.len*0.70], cxAt=y=>f.b*Math.pow(y/f.len,2)*f.len, wAt=y=>f.w0+(f.w1-f.w0)*Math.pow(Math.max(0,y/f.len),0.9);
+    ys.forEach((y,i)=>{
+      const cx=cxAt(y), w=wAt(y)*(0.62-i*0.08);
+      s+='<path d="M'+(cx-w/2)+','+y+' Q'+cx+','+(y+9)+' '+(cx+w/2)+','+y+'" stroke="'+dark+'" stroke-opacity=".42" stroke-width="3.2" fill="none" stroke-linecap="round"/>';
+      s+='<path d="M'+(cx-w/2+6)+','+(y+7)+' Q'+cx+','+(y+16)+' '+(cx+w/2-6)+','+(y+7)+'" stroke="'+hi+'" stroke-opacity=".38" stroke-width="3" fill="none" stroke-linecap="round"/>';
+      s+='<path d="M'+(cx-w/2+10)+','+(y-8)+' Q'+cx+','+(y-1)+' '+(cx+w/2-10)+','+(y-8)+'" stroke="'+dark+'" stroke-opacity=".22" stroke-width="2.2" fill="none" stroke-linecap="round"/>';
+    });
+    // articulação da base (nó do dedo): pequenas rugas
+    for(let k=0;k<3;k++){const y=34+k*13,w=f.w0*(0.5-k*0.08);
+      s+='<path d="M'+(-w/2)+','+y+' Q0,'+(y+6)+' '+(w/2)+','+y+'" stroke="'+dark+'" stroke-opacity=".3" stroke-width="2.4" fill="none" stroke-linecap="round"/>';}
+    // unha
+    const cxe=f.b*f.len, nw=f.w1*0.64, ny0=f.len-84, ny1=f.len-12;
+    const nail='M'+(cxe-nw/2)+','+(ny0+16)+' Q'+(cxe-nw/2)+','+ny0+' '+(cxe-nw/2+14)+','+ny0+' L'+(cxe+nw/2-14)+','+ny0+' Q'+(cxe+nw/2)+','+ny0+' '+(cxe+nw/2)+','+(ny0+16)+' L'+(cxe+nw/2-2)+','+(ny1-14)+' Q'+(cxe+nw/2-4)+','+ny1+' '+cxe+','+ny1+' Q'+(cxe-nw/2+4)+','+ny1+' '+(cxe-nw/2+2)+','+(ny1-14)+' Z';
+    s+='<path d="'+nail+'" fill="'+nailC+'"/>';
+    s+='<path d="'+nail+'" fill="url(#gNail)"/>';
+    s+='<path d="'+nail+'" fill="none" stroke="'+dark+'" stroke-opacity=".35" stroke-width="2"/>';
+    s+='<path d="M'+(cxe-nw/2+10)+','+(ny0+22)+' Q'+cxe+','+(ny0+12)+' '+(cxe+nw/2-10)+','+(ny0+22)+'" fill="none" stroke="'+nailHi+'" stroke-opacity=".7" stroke-width="3.5" stroke-linecap="round"/>';
+    s+='</g>';
+    return s;
+  };
+
+  const silhouette='<g id="silh">'+
+    '<path d="'+dorsum+'"/>'+
+    fingerGroup(TH,false)+F.map(f=>fingerGroup(f,false)).join('')+'</g>';
+
+  // ---------- relógio ----------
+  const WY=-184, R=112; // centro do relógio
+  const strap=
+    '<g>'+
+    '<rect x="-181" y="'+(WY-70)+'" width="362" height="140" fill="url(#gStrap)"/>'+
+    '<rect x="-181" y="'+(WY-70)+'" width="362" height="140" fill="url(#gStrapEdge)"/>'+
+    // costuras
+    '<path d="M-176,'+(WY-56)+' H176 M-176,'+(WY+56)+' H176" stroke="#8a8a8a" stroke-opacity=".75" stroke-width="2.2" stroke-dasharray="7 6" fill="none"/>'+
+    // brilho do couro
+    '<rect x="-181" y="'+(WY-70)+'" width="362" height="140" fill="url(#gStrapShine)"/>'+
+    '</g>';
+  // mostrador girado (12h aponta para a direita)
+  let dial='';
+  for(let h=0;h<12;h++){
+    const a=h*30, big=(h%3===0);
+    dial+='<rect x="-'+(big?4.2:2.6)+'" y="-'+(big?84:82)+'" width="'+(big?8.4:5.2)+'" height="'+(big?24:16)+'" fill="#1a1a1d" transform="rotate('+a+')"/>';
+  }
+  for(let m=0;m<60;m++){ if(m%5===0) continue;
+    dial+='<rect x="-.7" y="-86" width="1.4" height="5" fill="#555" transform="rotate('+(m*6)+')"/>'; }
+  // ponteiros 10:08
+  const hh=(10+8/60)*30, mm=8*6;
+  dial+='<g transform="rotate('+hh+')"><path d="M0,10 L-5,0 L-3.5,-44 L0,-56 L3.5,-44 L5,0 Z" fill="#1c1c1f" stroke="#0a0a0a" stroke-width=".8"/><path d="M0,-6 L0,-44" stroke="#e8e4da" stroke-width="2"/></g>';
+  dial+='<g transform="rotate('+mm+')"><path d="M0,14 L-4,0 L-2.8,-66 L0,-80 L2.8,-66 L4,0 Z" fill="#1c1c1f" stroke="#0a0a0a" stroke-width=".8"/><path d="M0,-6 L0,-66" stroke="#e8e4da" stroke-width="1.6"/></g>';
+  dial+='<circle r="6.5" fill="#c9ccd2" stroke="#222" stroke-width="1.4"/>';
+  // marca discreta
+  const watch=
+    '<g transform="translate(0,'+WY+')">'+
+      // sombra do relógio na pele/pulseira
+      '<ellipse cx="6" cy="14" rx="'+(R+6)+'" ry="'+(R+6)+'" fill="#000" opacity=".5" filter="url(#bl10)"/>'+
+      // chifres (lugs)
+      '<g fill="url(#gSteelV)" stroke="#6d7077" stroke-width="1.2"><rect x="-150" y="-34" width="60" height="68" rx="14"/><rect x="90" y="-34" width="60" height="68" rx="14"/></g>'+
+      // coroa (aponta para os dedos)
+      '<g><rect x="-17" y="'+(R-6)+'" width="34" height="26" rx="6" fill="url(#gSteelH)" stroke="#5d6067" stroke-width="1.2"/>'+
+      '<path d="M-12,'+(R+4)+' H12 M-12,'+(R+10)+' H12 M-12,'+(R+16)+' H12" stroke="#4a4d54" stroke-width="1.6" opacity=".7"/></g>'+
+      // caixa
+      '<circle r="'+R+'" fill="url(#gSteel)" stroke="#52555c" stroke-width="1.6"/>'+
+      '<circle r="'+(R-9)+'" fill="url(#gSteelRev)" stroke="#8b8e95" stroke-width="1"/>'+
+      '<circle r="'+(R-19)+'" fill="#0f1012"/>'+
+      '<circle r="'+(R-22)+'" fill="url(#gDial)"/>'+
+      '<g transform="rotate(90)">'+dial+'</g>'+
+      // vidro
+      '<circle r="'+(R-22)+'" fill="url(#gGlass)"/>'+
+      '<path d="M-70,-52 A88,88 0 0 1 22,-86" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="5" stroke-linecap="round" filter="url(#bl2)"/>'+
+    '</g>';
+
+  // ---------- camisa ----------
+  const cuff=
+    '<g>'+
+    '<rect x="-210" y="-424" width="420" height="134" rx="9" fill="url(#gCuff)"/>'+
+    '<rect x="-210" y="-424" width="420" height="134" rx="9" fill="url(#gCuffV)"/>'+
+    '<path d="M-204,-301 H204" stroke="#c9ccd2" stroke-width="2" stroke-dasharray="6 5" fill="none"/>'+
+    '<path d="M-208,-292 H208" stroke="#9fa4ad" stroke-opacity=".6" stroke-width="2.4"/>'+
+    // botão
+    '<g transform="translate(140,-352)"><ellipse cx="3" cy="5" rx="17" ry="17" fill="#000" opacity=".25" filter="url(#bl2)"/><circle r="17" fill="#fbfbfa" stroke="#b9bdc4" stroke-width="1.5"/><circle r="11" fill="none" stroke="#d3d6db" stroke-width="1.2"/>'+
+    '<circle cx="-4" cy="-4" r="1.9" fill="#8d9098"/><circle cx="4" cy="-4" r="1.9" fill="#8d9098"/><circle cx="-4" cy="4" r="1.9" fill="#8d9098"/><circle cx="4" cy="4" r="1.9" fill="#8d9098"/></g>'+
+    '</g>';
+
+  // ---------- paletó ----------
+  const sleeve=
+    '<g>'+
+    '<rect x="-241" y="-700" width="482" height="296" fill="url(#gSleeve)"/>'+
+    '<rect x="-241" y="-700" width="482" height="296" fill="url(#gSleeveV)"/>'+
+    // dobras do tecido perto da barra
+    '<g fill="none" stroke-linecap="round">'+
+      '<path d="M-200,-470 C-120,-446 -40,-476 40,-452 C100,-436 160,-462 215,-448" stroke="#000" stroke-opacity=".28" stroke-width="6" filter="url(#bl2)"/>'+
+      '<path d="M-205,-482 C-125,-460 -45,-488 38,-466 C100,-450 160,-474 215,-462" stroke="#4a4a52" stroke-opacity=".18" stroke-width="3" filter="url(#bl2)"/>'+
+      '<path d="M-190,-552 C-100,-532 -20,-556 70,-538 C130,-526 180,-546 214,-536" stroke="#000" stroke-opacity=".2" stroke-width="6" filter="url(#bl2)"/>'+
+      '<path d="M-196,-562 C-100,-543 -22,-566 70,-549 C130,-537 180,-556 214,-547" stroke="#50505a" stroke-opacity=".14" stroke-width="2.5" filter="url(#bl2)"/>'+
+    '</g>'+
+    // barra da manga + forro
+    '<rect x="-241" y="-412" width="482" height="9" fill="url(#gHem)"/>'+
+    '<path d="M-241,-403 H241" stroke="#000" stroke-width="2"/>'+
+    '<path d="M-241,-413 H241" stroke="#5a5a64" stroke-opacity=".5" stroke-width="1.6"/>'+
+    // botões da manga
+    [-470,-560,-650].map(y=>'<g transform="translate(206,'+y+')"><ellipse cx="2" cy="4" rx="12" ry="16" fill="#000" opacity=".5" filter="url(#bl2)"/><ellipse rx="12" ry="16" fill="url(#gBtn)" stroke="#000" stroke-width="1.4"/><ellipse rx="7" ry="10" fill="none" stroke="#3d3d44" stroke-width="1.2"/></g>').join('')+
+    '</g>';
+  const sleeveShadow='<rect x="-210" y="-300" width="420" height="40" fill="url(#gCuffShadow)"/>';
+
+  const defs=
+  '<defs>'+
+    '<filter id="bl2" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter>'+
+    '<filter id="bl10" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="10"/></filter>'+
+    '<filter id="bl18" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="17"/></filter>'+
+    '<filter id="bl7" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="7"/></filter>'+
+    '<linearGradient id="gFade" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="500" y2="612"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient>'+
+    '<mask id="mDors" maskUnits="userSpaceOnUse" x="-400" y="-700" width="800" height="1800"><rect x="-400" y="-700" width="800" height="1800" fill="url(#gFade)"/></mask>'+
+    '<linearGradient id="gFF" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="-34" y2="22"><stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient>'+
+    '<mask id="mFing" maskUnits="userSpaceOnUse" x="-300" y="-100" width="600" height="700"><rect x="-300" y="-100" width="600" height="700" fill="url(#gFF)"/></mask>'+
+    '<radialGradient id="gWeb" cx=".5" cy=".2" r=".9"><stop offset="0" stop-color="'+_mix(base,dark,.1)+'"/><stop offset="1" stop-color="'+_mix(base,deep,.55)+'"/></radialGradient>'+
+    '<clipPath id="cThumb"><path transform="translate('+TH.x+','+TH.y+') rotate('+TH.a+')" d="'+_fingerPath(TH.len,TH.w0,TH.w1,TH.b,-60)+'"/></clipPath>'+
+    '<linearGradient id="gWebV" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="500" y2="612"><stop offset="0" stop-color="'+_mix(base,deep,.35)+'" stop-opacity="0"/><stop offset="1" stop-color="'+_mix(base,deep,.35)+'" stop-opacity="1"/></linearGradient>'+
+    '<clipPath id="cDors"><path d="'+dorsum+'"/></clipPath>'+
+    '<linearGradient id="gFing" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="'+dark+'"/><stop offset=".16" stop-color="'+base+'"/><stop offset=".42" stop-color="'+light+'"/><stop offset=".62" stop-color="'+base+'"/><stop offset=".9" stop-color="'+_mix(base,dark,.55)+'"/><stop offset="1" stop-color="'+deep+'"/></linearGradient>'+
+    '<linearGradient id="gFingV" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="'+deep+'" stop-opacity=".0"/><stop offset=".7" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="'+deep+'" stop-opacity=".25"/></linearGradient>'+
+    '<linearGradient id="gNail" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".5" stop-color="#fff" stop-opacity=".05"/><stop offset="1" stop-color="'+dark+'" stop-opacity=".25"/></linearGradient>'+
+    '<linearGradient id="gDors" gradientUnits="userSpaceOnUse" x1="-260" x2="260" y1="0" y2="0"><stop offset="0" stop-color="'+dark+'"/><stop offset=".14" stop-color="'+_mix(base,dark,.35)+'"/><stop offset=".34" stop-color="'+base+'"/><stop offset=".5" stop-color="'+_mix(base,light,.6)+'"/><stop offset=".72" stop-color="'+base+'"/><stop offset=".93" stop-color="'+_mix(base,dark,.45)+'"/><stop offset="1" stop-color="'+dark+'"/></linearGradient>'+
+    '<radialGradient id="gKn" cx=".5" cy=".4" r=".6"><stop offset="0" stop-color="'+hi+'" stop-opacity=".32"/><stop offset="1" stop-color="'+hi+'" stop-opacity="0"/></radialGradient>'+
+    '<linearGradient id="gStrap" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#020202"/><stop offset=".12" stop-color="#101011"/><stop offset=".3" stop-color="#1d1d1f"/><stop offset=".5" stop-color="#262628"/><stop offset=".7" stop-color="#1b1b1d"/><stop offset=".88" stop-color="#0e0e0f"/><stop offset="1" stop-color="#020202"/></linearGradient>'+
+    '<linearGradient id="gStrapEdge" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".7"/><stop offset=".08" stop-color="#000" stop-opacity="0"/><stop offset=".92" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".7"/></linearGradient>'+
+    '<linearGradient id="gStrapShine" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".35"/><stop offset=".18" stop-color="#fff" stop-opacity=".06"/><stop offset=".5" stop-color="#fff" stop-opacity=".12"/><stop offset=".82" stop-color="#fff" stop-opacity=".05"/><stop offset="1" stop-color="#000" stop-opacity=".4"/></linearGradient>'+
+    '<linearGradient id="gSteel" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#f4f5f7"/><stop offset=".3" stop-color="#9ea2aa"/><stop offset=".5" stop-color="#e9ebee"/><stop offset=".75" stop-color="#7c8088"/><stop offset="1" stop-color="#d4d6da"/></linearGradient>'+
+    '<linearGradient id="gSteelRev" x1="1" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#eceef1"/><stop offset=".4" stop-color="#90949c"/><stop offset=".7" stop-color="#dfe1e5"/><stop offset="1" stop-color="#868a92"/></linearGradient>'+
+    '<linearGradient id="gSteelV" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#e5e7ea"/><stop offset=".5" stop-color="#8d9199"/><stop offset="1" stop-color="#c9ccd1"/></linearGradient>'+
+    '<linearGradient id="gSteelH" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#8d9199"/><stop offset=".5" stop-color="#eceef0"/><stop offset="1" stop-color="#8d9199"/></linearGradient>'+
+    '<radialGradient id="gDial" cx=".42" cy=".38" r=".8"><stop offset="0" stop-color="#fffdf8"/><stop offset=".7" stop-color="#f1ece1"/><stop offset="1" stop-color="#d9d3c4"/></radialGradient>'+
+    '<linearGradient id="gGlass" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".30"/><stop offset=".45" stop-color="#fff" stop-opacity=".02"/><stop offset=".55" stop-color="#9cc8ff" stop-opacity=".07"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient>'+
+    '<linearGradient id="gCuff" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#a9afb8"/><stop offset=".1" stop-color="#dadde2"/><stop offset=".3" stop-color="#fdfdfc"/><stop offset=".55" stop-color="#f6f6f4"/><stop offset=".85" stop-color="#d4d7dc"/><stop offset="1" stop-color="#8f949d"/></linearGradient>'+
+    '<linearGradient id="gCuffV" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset=".22" stop-color="#000" stop-opacity=".12"/><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".1"/></linearGradient>'+
+    '<linearGradient id="gCuffShadow" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>'+
+    '<linearGradient id="gSleeve" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#060607"/><stop offset=".18" stop-color="#1b1b1e"/><stop offset=".38" stop-color="#2b2b30"/><stop offset=".62" stop-color="#202023"/><stop offset=".88" stop-color="#0d0d0f"/><stop offset="1" stop-color="#040405"/></linearGradient>'+
+    '<linearGradient id="gSleeveV" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset=".7" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></linearGradient>'+
+    '<linearGradient id="gHem" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#0a0a0b"/><stop offset="1" stop-color="#222226"/></linearGradient>'+
+    '<radialGradient id="gBtn" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#55555d"/><stop offset=".6" stop-color="#1a1a1d"/><stop offset="1" stop-color="#050506"/></radialGradient>'+
+  '</defs>';
+
+  // ---------- montagem ----------
+  let s='<svg xmlns="http://www.w3.org/2000/svg" viewBox="-400 -700 800 1780" width="800" height="1780">'+defs+silhouette.replace('id="silh"','id="silh"').replace('<g id="silh">','<g id="silh" style="display:none">');
+  // (o grupo silh fica em <defs> lógico: usado via <use>)
+  s=s.replace('<g id="silh" style="display:none">','<defs><g id="silh">');
+  // fecha o defs do silhouette: o último </g> da silhueta vira </g></defs>
+  const idx=s.lastIndexOf('</g>');
+  s=s.slice(0,idx)+'</g></defs>'+s.slice(idx+4);
+
+  // sombra projetada da mão (sobre o feltro e a carta)
+  s+='<use href="#silh" fill="#000" opacity=".42" transform="translate(26,38)" filter="url(#bl18)"/>';
+  s+='<use href="#silh" fill="#000" opacity=".35" transform="translate(7,11)" filter="url(#bl7)"/>';
+
+  // polegar
+  s+=fingerGroup(TH,true,true);
+  // dorso da mão
+  s+='<path d="'+dorsum+'" fill="url(#gDors)"/>';
+  s+='<g clip-path="url(#cDors)">'+
+    '<ellipse cx="-20" cy="330" rx="150" ry="230" fill="'+hi+'" opacity=".16" filter="url(#bl18)"/>'+
+    '<ellipse cx="-185" cy="400" rx="46" ry="200" fill="'+deep+'" opacity=".28" filter="url(#bl18)"/>'+
+    '<g fill="none" stroke-linecap="round">'+
+      [[-188,566,-95,60],[-56,556,-20,40],[77,566,50,60],[197,596,130,90]].map(t=>
+        '<path d="M'+t[0]+','+t[1]+' C'+t[0]+','+(t[1]-150)+' '+t[2]+','+(t[3]+120)+' '+t[2]+','+t[3]+'" stroke="'+deep+'" stroke-opacity=".13" stroke-width="12" filter="url(#bl7)"/>'+
+        '<path d="M'+(t[0]-9)+','+t[1]+' C'+(t[0]-9)+','+(t[1]-150)+' '+(t[2]-9)+','+(t[3]+120)+' '+(t[2]-9)+','+t[3]+'" stroke="'+hi+'" stroke-opacity=".2" stroke-width="7" filter="url(#bl7)"/>').join('')+
+    '</g>'+
+    '<path d="M-60,10 C-40,120 20,190 40,300 C52,360 70,420 96,500" fill="none" stroke="#6e86b4" stroke-opacity=".12" stroke-width="13" stroke-linecap="round" filter="url(#bl7)"/>'+
+    '<ellipse cx="110" cy="-20" rx="54" ry="34" fill="'+hi+'" opacity=".3" filter="url(#bl10)"/>'+
+    '</g>';
+  // sombra da borda do dorso sobre o polegar
+  s+='<g clip-path="url(#cThumb)"><path d="M-250,262 C-266,340 -268,430 -262,520" fill="none" stroke="'+deep+'" stroke-opacity=".4" stroke-width="16" stroke-linecap="round" filter="url(#bl7)"/></g>';
+  // membranas entre os dedos
+  s+=[-123,10,138].map(g=>'<path d="M'+(g-34)+',500 L'+(g+34)+',500 L'+(g+14)+',632 Q'+g+',648 '+(g-14)+',632 Z" fill="url(#gWebV)"/>').join('');
+  s+='<ellipse cx="238" cy="588" rx="26" ry="20" fill="'+_mix(base,dark,.4)+'"/>';
+  // dedos (base esmaecida sobre o dorso)
+  s+=[3,2,1,0].map(i=>fingerGroup(F[i],true)).join('');
+  // brilho suave nos nós
+  s+=F.map(f=>'<ellipse cx="'+(f.x-Math.sin(f.a*Math.PI/180)*8)+'" cy="'+(f.y-4)+'" rx="'+(f.w0*0.42)+'" ry="34" fill="url(#gKn)"/>').join('');
+  // dobra da pele na base dos dedos
+  s+='<g fill="none" stroke-linecap="round" filter="url(#bl2)">'+F.map(f=>{const x=f.x,y=f.y+30,w=f.w0*0.40;
+    return '<path d="M'+(x-w)+','+(y-2)+' Q'+x+','+(y+13)+' '+(x+w)+','+(y-2)+'" stroke="'+deep+'" stroke-opacity=".30" stroke-width="4.5"/>';}).join('')+'</g>';
+
+  // pulseira + relógio
+  s+='<g clip-path="url(#cDors)">'+strap+'</g>';
+  s+=watch;
+  // sombra da camisa sobre relógio/pulso
+  s+='<g transform="translate(0,20)">'+sleeveShadow+cuff+sleeve+'</g>';
+  s+='</svg>';
+  return s;
+}
+
+</script>
+<script>
+/* ===== Baralho: gera o SVG de qualquer carta (700 x 980) ===== */
+const NAIPES={1:{nome:'espadas',cor:'#16161a'},2:{nome:'copas',cor:'#cf2430'},3:{nome:'paus',cor:'#16161a'},4:{nome:'ouros',cor:'#cf2430'}};
+const VALORES={1:'A',11:'J',12:'Q',13:'K'};
+const NOME_VALOR={1:'Ás',11:'Valete',12:'Dama',13:'Rei'};
+const PIPS={
+  1:'<path d="M50 3 C58 24 92 40 92 62 C92 77 80 85 67 82 C62 81 57 78 54 74 C54 84 58 92 67 97 L33 97 C42 92 46 84 46 74 C43 78 38 81 33 82 C20 85 8 77 8 62 C8 40 42 24 50 3 Z"/>',
+  2:'<path d="M50 94 C22 72 5 54 5 33 C5 17 17 7 31 7 C40 7 47 12 50 20 C53 12 60 7 69 7 C83 7 95 17 95 33 C95 54 78 72 50 94 Z"/>',
+  3:'<circle cx="50" cy="29" r="23"/><circle cx="25" cy="62" r="23"/><circle cx="75" cy="62" r="23"/><circle cx="50" cy="52" r="16"/><path d="M50 44 C50 70 47 86 35 97 L65 97 C53 86 50 70 50 44 Z"/>',
+  4:'<path d="M50 2 L91 50 L50 98 L9 50 Z"/>'
+};
+const L=225,C=350,R=475;
+const LAYOUT={
+  2:[[C,175],[C,805]],
+  3:[[C,175],[C,490],[C,805]],
+  4:[[L,175],[R,175],[L,805],[R,805]],
+  5:[[L,175],[R,175],[C,490],[L,805],[R,805]],
+  6:[[L,175],[R,175],[L,490],[R,490],[L,805],[R,805]],
+  7:[[L,175],[R,175],[C,332],[L,490],[R,490],[L,805],[R,805]],
+  8:[[L,175],[R,175],[C,332],[L,490],[R,490],[C,648],[L,805],[R,805]],
+  9:[[L,175],[R,175],[L,385],[R,385],[C,490],[L,595],[R,595],[L,805],[R,805]],
+  10:[[L,175],[R,175],[C,280],[L,385],[R,385],[L,595],[R,595],[C,700],[L,805],[R,805]]
+};
+
+function _court(rank,col){
+  const gold='#eab93c',goldD='#9c6f10',skin='#f6d5b5',ol='#1b1b1b';
+  const eyes='<ellipse cx="183" cy="188" rx="4.5" ry="3.6" fill="'+ol+'"/><ellipse cx="217" cy="188" rx="4.5" ry="3.6" fill="'+ol+'"/>'+
+    '<path d="M170,176 Q183,170 195,176 M205,176 Q217,170 230,176" stroke="'+ol+'" stroke-width="3" fill="none" stroke-linecap="round"/>'+
+    '<path d="M200,190 L196,212 L204,212" stroke="#b98a64" stroke-width="2.5" fill="none" stroke-linecap="round"/>';
+  let g='';
+  // manto
+  g+='<path d="M24,352 C34,288 92,264 200,260 C308,264 366,288 376,352 Z" fill="'+col+'" stroke="'+ol+'" stroke-width="3"/>';
+  g+='<path d="M52,352 C60,306 104,284 150,276 L162,352 Z" fill="'+gold+'" stroke="'+ol+'" stroke-width="2"/><path d="M348,352 C340,306 296,284 250,276 L238,352 Z" fill="'+gold+'" stroke="'+ol+'" stroke-width="2"/>';
+  g+='<path d="M70,352 L100,300 M92,352 L122,298 M330,352 L300,300 M308,352 L278,298" stroke="'+col+'" stroke-width="5" opacity=".7"/>';
+  // golinha de arminho
+  g+='<path d="M136,264 L200,340 L264,264 C240,278 160,278 136,264 Z" fill="#fff" stroke="'+ol+'" stroke-width="2.5"/>';
+  [[170,282],[200,292],[230,282],[185,306],[215,306],[200,326]].forEach(p=>g+='<path d="M'+p[0]+','+p[1]+' l-3,9 M'+p[0]+','+p[1]+' l3,9" stroke="'+ol+'" stroke-width="3" stroke-linecap="round"/>');
+  g+='<rect x="181" y="230" width="38" height="38" fill="'+skin+'" stroke="'+ol+'" stroke-width="2.5"/>';
+  if(rank===12){ // cabelo da dama (atrás da cabeça)
+    g+='<path d="M146,176 C128,236 126,284 112,324 L176,300 L224,300 L288,324 C274,284 272,236 254,176 C250,120 150,120 146,176 Z" fill="#c98a2b" stroke="'+ol+'" stroke-width="3"/>';
+  }
+  g+='<ellipse cx="200" cy="192" rx="46" ry="54" fill="'+skin+'" stroke="'+ol+'" stroke-width="3"/>';
+  g+=eyes;
+  g+='<path d="M186,224 Q200,232 214,224" stroke="#a5393b" stroke-width="4" fill="none" stroke-linecap="round"/>';
+  if(rank===13){
+    g+='<path d="M158,200 C150,262 250,262 242,200 C232,236 168,236 158,200 Z" fill="#f4f4f0" stroke="'+ol+'" stroke-width="3"/>';
+    g+='<path d="M176,218 Q188,210 200,218 Q212,210 224,218 Q212,228 200,222 Q188,228 176,218 Z" fill="#f4f4f0" stroke="'+ol+'" stroke-width="2.5"/>';
+    // coroa
+    g+='<path d="M148,152 L148,98 L174,126 L200,84 L226,126 L252,98 L252,152 Z" fill="'+gold+'" stroke="'+ol+'" stroke-width="3" stroke-linejoin="round"/>';
+    g+='<rect x="146" y="142" width="108" height="16" rx="3" fill="'+goldD+'" stroke="'+ol+'" stroke-width="2.5"/>';
+    [[148,98],[200,84],[252,98]].forEach(p=>g+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="8" fill="'+col+'" stroke="'+ol+'" stroke-width="2.5"/>');
+    // cetro
+    g+='<rect x="338" y="118" width="12" height="234" fill="'+gold+'" stroke="'+ol+'" stroke-width="2.5"/><circle cx="344" cy="112" r="17" fill="'+gold+'" stroke="'+ol+'" stroke-width="2.5"/><path d="M344,86 v-14 M334,98 l-9,-9 M354,98 l9,-9" stroke="'+ol+'" stroke-width="4" stroke-linecap="round"/>';
+  } else if(rank===12){
+    g+='<path d="M150,174 C156,128 244,128 250,174 C228,150 172,150 150,174 Z" fill="#c98a2b" stroke="'+ol+'" stroke-width="3"/>';
+    g+='<path d="M152,142 L158,102 L180,128 L200,92 L220,128 L242,102 L248,142 Z" fill="'+gold+'" stroke="'+ol+'" stroke-width="3" stroke-linejoin="round"/>';
+    g+='<rect x="150" y="134" width="100" height="14" rx="3" fill="'+goldD+'" stroke="'+ol+'" stroke-width="2.5"/>';
+    [[158,102],[200,92],[242,102]].forEach(p=>g+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="7" fill="#fff" stroke="'+ol+'" stroke-width="2.5"/>');
+    for(let i=0;i<7;i++){const a=Math.PI*(0.12+0.76*i/6);g+='<circle cx="'+(200-Math.cos(a)*62)+'" cy="'+(262+Math.sin(a)*18)+'" r="5.5" fill="#fff" stroke="'+ol+'" stroke-width="2"/>';}
+    // rosa
+    g+='<g transform="translate(332,250)"><path d="M0,0 L-6,100" stroke="#2f7d3a" stroke-width="7"/><circle r="26" fill="'+col+'" stroke="'+ol+'" stroke-width="3"/><circle r="15" fill="none" stroke="'+ol+'" stroke-width="2.5"/><circle r="6" fill="'+ol+'" opacity=".6"/></g>';
+  } else { // valete
+    g+='<path d="M152,196 C140,160 150,150 160,150 L240,150 C250,150 260,160 248,196 C240,168 160,168 152,196 Z" fill="#7a4a22" stroke="'+ol+'" stroke-width="3"/>';
+    g+='<path d="M176,214 Q188,208 200,214 Q212,208 224,214 Q212,222 200,218 Q188,222 176,214 Z" fill="#5a3416" stroke="'+ol+'" stroke-width="2"/>';
+    // boina
+    g+='<path d="M140,160 C132,112 196,80 268,110 C282,136 262,158 246,158 C220,150 176,150 140,160 Z" fill="'+col+'" stroke="'+ol+'" stroke-width="3"/>';
+    g+='<path d="M144,152 C180,144 224,146 252,152" stroke="'+gold+'" stroke-width="9" fill="none"/>';
+    // pena
+    g+='<path d="M252,108 C290,92 318,60 344,24 C326,70 308,112 262,128 Z" fill="'+gold+'" stroke="'+ol+'" stroke-width="3" stroke-linejoin="round"/><path d="M262,114 C292,98 318,64 340,30" stroke="'+goldD+'" stroke-width="2.5" fill="none"/>';
+    // alabarda
+    g+='<rect x="340" y="86" width="10" height="266" fill="#8a5a2b" stroke="'+ol+'" stroke-width="2.5"/><path d="M345,40 L362,86 L328,86 Z" fill="#cfd3d8" stroke="'+ol+'" stroke-width="2.5"/>';
+  }
+  return g;
+}
+
+function buildCardSVG(rank,suit){
+  const S=NAIPES[suit],col=S.cor,v=VALORES[rank]||String(rank);
+  const isFace=rank>=11;
+  let s='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 980" width="700" height="980">';
+  s+='<defs>';
+  for(let i=1;i<=4;i++) s+='<symbol id="p'+i+'" viewBox="0 0 100 100">'+PIPS[i]+'</symbol>';
+  s+='<linearGradient id="paper" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#fbfbf8"/><stop offset="1" stop-color="#eeeeea"/></linearGradient>';
+  s+='<clipPath id="pan"><rect x="150" y="140" width="400" height="700" rx="8"/></clipPath>';
+  s+='</defs>';
+  s+='<rect x="2" y="2" width="696" height="976" rx="38" fill="url(#paper)" stroke="#c9c9c4" stroke-width="3"/>';
+  const idx=(rot)=>{
+    const small=(v==='10');
+    let t='<g'+(rot?' transform="rotate(180 350 490)"':'')+'>';
+    t+='<text x="'+(small?46:48)+'" y="'+(small?118:122)+'" text-anchor="middle" font-family="Rockwell,Georgia,\'Times New Roman\',serif" font-weight="700" font-size="'+(small?76:104)+'" '+(small?'letter-spacing="-5" ':'')+'fill="'+col+'">'+v+'</text>';
+    t+='<use href="#p'+suit+'" x="18" y="140" width="62" height="62" fill="'+col+'"/>';
+    return t+'</g>';
+  };
+  s+=idx(false)+idx(true);
+  if(rank===1){
+    s+='<use href="#p'+suit+'" x="195" y="335" width="310" height="310" fill="'+col+'"/>';
+  } else if(!isFace){
+    LAYOUT[rank].forEach(p=>{
+      const rot=p[1]>490?' transform="rotate(180 '+p[0]+' '+p[1]+')"':'';
+      s+='<use href="#p'+suit+'" x="'+(p[0]-58)+'" y="'+(p[1]-58)+'" width="116" height="116" fill="'+col+'"'+rot+'/>';
+    });
+  } else {
+    const fig=col==='#cf2430'?'#cf2430':'#1f3f8f';
+    s+='<rect x="150" y="140" width="400" height="700" rx="8" fill="#fffaf0" stroke="#1b1b1b" stroke-width="3"/>';
+    s+='<rect x="160" y="150" width="380" height="680" rx="4" fill="none" stroke="'+col+'" stroke-width="2.5"/>';
+    s+='<g clip-path="url(#pan)"><g transform="translate(150,140)">'+_court(rank,fig)+'</g>';
+    s+='<g transform="rotate(180 350 490) translate(150,140)">'+_court(rank,fig)+'</g></g>';
+    s+='<path d="M150,490 H550" stroke="#1b1b1b" stroke-width="3"/>';
+    s+='<use href="#p'+suit+'" x="322" y="462" width="56" height="56" fill="'+col+'"/>';
+  }
+  s+='</svg>';
+  return s;
+}
+
+</script>
+<script>
+/* ===== Mão Elegante — lógica do app ===== */
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const STAGE_W=1536,STAGE_H=2048,RIG_SCALE=0.9,CX=768;
+const Y_REST=560,Y_HOLD=405;     // posição (y do pulso) com a mão em repouso / segurando a carta
+let scale=1,offX=0,offY=0,outY=3000;
+let state='locked';              // locked | rest | busy | holding
+let chosen=null;                 // {rank,suit}
+let busy=false;
+
+/* ---------- utilidades ---------- */
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const eInCubic=k=>k*k*k, eOutCubic=k=>1-Math.pow(1-k,3), eInOut=k=>k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
+const eOutBack=(k)=>{const c1=.9,c3=c1+1;return 1+c3*Math.pow(k-1,3)+c1*Math.pow(k-1,2);};
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function tween(from,to,dur,ease,fn){
+  return new Promise(res=>{const t0=performance.now();
+    (function f(t){const k=clamp((t-t0)/dur,0,1);fn(from+(to-from)*ease(k));k<1?requestAnimationFrame(f):res();})(t0);});
+}
+
+/* ---------- layout ---------- */
+function layout(){
+  const vw=innerWidth,vh=innerHeight;
+  scale=Math.min(vw/STAGE_W,vh/STAGE_H);
+  const sh=STAGE_H*scale;
+  offX=(vw-STAGE_W*scale)/2; offY=(vh-sh)/2;
+  $('stage').style.transform='translate('+offX+'px,'+offY+'px) scale('+scale+')';
+  const bottomStage=(vh-offY)/scale;
+  outY=bottomStage+520;
+  if(state==='rest')setY(Y_REST); else if(state==='holding')setY(Y_HOLD); else if(state==='locked')setY(Y_REST);
+  $('hot').style.cssText='left:0;top:0;width:96px;height:96px';
+}
+let curY=Y_REST;
+function setY(y){curY=y;$('rig').style.transform='translate3d('+CX+'px,'+y+'px,0) scale('+RIG_SCALE+')';}
+
+/* ---------- decoração do fundo (feltro + moldura + "?") ---------- */
+function paintFelt(){
+  const c=document.createElement('canvas');c.width=c.height=220;const g=c.getContext('2d');
+  const im=g.createImageData(220,220);
+  for(let i=0;i<im.data.length;i+=4){const v=Math.random()<.5?0:255;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=Math.random()*26;}
+  g.putImageData(im,0,0);
+  const felt=$('felt');
+  felt.style.backgroundImage='url('+c.toDataURL()+'),'+getComputedStyle(felt).backgroundImage;
+  felt.style.backgroundSize='220px 220px,auto';
+}
+function paintFrame(){
+  const gold='<linearGradient id="gg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f8e7a8"/><stop offset=".45" stop-color="#d6a83a"/><stop offset=".75" stop-color="#f3d57e"/><stop offset="1" stop-color="#8f6a1c"/></linearGradient>';
+  let s='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1536 2048" width="1536" height="2048"><defs>'+gold+
+    '<radialGradient id="stud" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff3c2"/><stop offset=".5" stop-color="#d8aa3c"/><stop offset="1" stop-color="#7d5a14"/></radialGradient>'+
+    '<filter id="sh" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3"/></filter></defs>';
+  s+='<rect x="64" y="64" width="1408" height="1920" rx="30" fill="none" stroke="url(#gg)" stroke-width="6" opacity=".95"/>';
+  s+='<rect x="88" y="88" width="1360" height="1872" rx="18" fill="none" stroke="url(#gg)" stroke-width="2.4" opacity=".75"/>';
+  // ornamentos de canto
+  [[88,88,1,1],[1448,88,-1,1],[88,1960,1,-1],[1448,1960,-1,-1]].forEach(c=>{
+    s+='<g transform="translate('+c[0]+','+c[1]+') scale('+c[2]+','+c[3]+')" fill="none" stroke="url(#gg)" stroke-width="3">'+
+       '<path d="M0,64 Q0,0 64,0" /><path d="M0,100 Q0,0 100,0" opacity=".6"/><circle cx="34" cy="34" r="13" fill="url(#stud)" stroke="#6b4b0e" stroke-width="1.5"/></g>';
+  });
+  // losangos no meio das laterais
+  [[88,1024],[1448,1024]].forEach(c=>{s+='<path d="M'+c[0]+','+(c[1]-26)+' l18,26 l-18,26 l-18,-26 Z" fill="url(#gg)" opacity=".85"/>';});
+  // interrogação
+  s+='<text x="772" y="1862" text-anchor="middle" font-family="Georgia,\'Times New Roman\',serif" font-weight="700" font-size="400" fill="#000" opacity=".45" filter="url(#sh)">?</text>';
+  s+='<text x="768" y="1856" text-anchor="middle" font-family="Georgia,\'Times New Roman\',serif" font-weight="700" font-size="400" fill="url(#gg)">?</text>';
+  s+='</svg>';
+  $('frame').innerHTML=s;
+}
+
+/* ---------- carta ---------- */
+function showCard(on){
+  const c=$('card');
+  if(on&&chosen){c.innerHTML=buildCardSVG(chosen.rank,chosen.suit);c.style.display='block';}
+  else{c.style.display='none';}
+}
+
+/* ---------- animação da mão ---------- */
+async function sendHand(){
+  if(busy||state!=='rest')return; busy=true;state='busy';
+  await tween(Y_REST,Y_REST-26,170,eOutCubic,setY);
+  await tween(Y_REST-26,outY,1050,eInCubic,setY);
+  showCard(true);
+  await wait(520);
+  await tween(outY,Y_HOLD,1450,k=>eOutBack(k),setY);
+  state='holding';busy=false;
+}
+async function returnHand(){
+  if(busy||state!=='holding')return; busy=true;state='busy';
+  await tween(Y_HOLD,Y_HOLD-22,160,eOutCubic,setY);
+  await tween(Y_HOLD-22,outY,1000,eInCubic,setY);
+  showCard(false);
+  await wait(480);
+  await tween(outY,Y_REST,1400,k=>eOutBack(k),setY);
+  state='rest';busy=false;
+}
+function onSceneTap(e){
+  if(state==='locked')return;
+  const x=e.clientX,w=innerWidth;
+  if(x<w*0.18||x>w*0.82)return;          // só reage no "corredor" central
+  if(e.clientX<110&&e.clientY<110)return;
+  if(state==='rest')sendHand(); else if(state==='holding')returnHand();
+}
+
+/* ---------- relógio da lockscreen ---------- */
+function tick(){
+  const d=new Date();
+  $('time').textContent=d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+  let ds=d.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
+  $('date').textContent=ds;
+}
+
+/* ---------- código ---------- */
+let entered='';
+function dots(){[...$('dots').children].forEach((el,i)=>el.classList.toggle('on',i<entered.length));
+  $('cancel').textContent=entered.length?'Apagar':'Cancelar';}
+function openPass(){ $('lock').classList.add('pass'); }
+function closePass(){ $('lock').classList.remove('pass'); entered='';dots(); }
+function press(d){
+  if(entered.length>=4)return; entered+=d; dots();
+  if(entered.length===4) setTimeout(check,140);
+}
+function check(){
+  const rank=parseInt(entered.slice(0,2),10), suit=parseInt(entered.charAt(2),10);
+  if(rank>=1&&rank<=13&&suit>=1&&suit<=4){ unlock(rank,suit); }
+  else{ // código "errado": balança igual ao iPad e limpa
+    const d=$('dots');d.classList.remove('shake');void d.offsetWidth;d.classList.add('shake');
+    setTimeout(()=>{entered='';dots();d.classList.remove('shake');},520);
+  }
+}
+function unlock(rank,suit){
+  chosen={rank,suit};
+  showCard(false);setY(Y_REST);state='rest';busy=false;
+  const L=$('lock');L.classList.add('gone');
+  setTimeout(()=>{L.classList.add('hidden');L.classList.remove('gone');L.classList.remove('pass');entered='';dots();},600);
+}
+function relock(){
+  if(state==='locked'||busy)return;
+  state='locked';chosen=null;showCard(false);
+  const L=$('lock');L.classList.remove('pass');L.classList.remove('hidden');L.classList.add('gone');entered='';dots();tick();
+  void L.offsetWidth;L.classList.remove('gone');
+}
+
+/* ---------- gestos ---------- */
+function setupLock(){
+  const main=$('lockMain');let sy=null,sx=null;
+  main.addEventListener('pointerdown',e=>{sy=e.clientY;sx=e.clientX;});
+  main.addEventListener('pointerup',e=>{ if(sy===null)return; openPass(); sy=null;});
+  main.addEventListener('pointercancel',()=>{sy=null;});
+  const pad=$('pad');
+  const keys=[['1',''],['2','ABC'],['3','DEF'],['4','GHI'],['5','JKL'],['6','MNO'],['7','PQRS'],['8','TUV'],['9','WXYZ'],['',''],['0',''],['','']];
+  keys.forEach(k=>{const el=document.createElement('div');el.className='key'+(k[0]===''?' empty':'');
+    if(k[0]!==''){el.innerHTML='<b>'+k[0]+'</b><small>'+k[1]+'</small>';
+      el.addEventListener('pointerdown',ev=>{ev.preventDefault();el.classList.add('press');press(k[0]);});
+      const up=()=>setTimeout(()=>el.classList.remove('press'),110);
+      el.addEventListener('pointerup',up);el.addEventListener('pointerleave',up);el.addEventListener('pointercancel',up);}
+    pad.appendChild(el);});
+  $('cancel').addEventListener('pointerdown',e=>{e.preventDefault();
+    if(entered.length){entered=entered.slice(0,-1);dots();}else closePass();});
+}
+function setupScene(){
+  $('scene').addEventListener('pointerdown',onSceneTap);
+  // canto superior esquerdo: segurar ~1,6 s volta para a lockscreen (para definir outra carta)
+  let timer=null;
+  const hot=$('hot');
+  hot.addEventListener('pointerdown',e=>{e.stopPropagation();timer=setTimeout(relock,1600);});
+  const cancel=()=>{clearTimeout(timer);timer=null;};
+  hot.addEventListener('pointerup',cancel);hot.addEventListener('pointerleave',cancel);hot.addEventListener('pointercancel',cancel);
+}
+
+/* ---------- inicialização ---------- */
+function init(){
+  const url=URL.createObjectURL(new Blob([buildHandSVG({})],{type:'image/svg+xml'}));
+  $('hand').src=url;
+  paintFelt();paintFrame();layout();setY(Y_REST);tick();setInterval(tick,1000);dots();
+  setupLock();setupScene();
+  addEventListener('resize',layout);addEventListener('orientationchange',()=>setTimeout(layout,200));
+  ['gesturestart','gesturechange','dblclick','contextmenu'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
+  document.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
+  if('serviceWorker' in navigator && location.protocol.indexOf('http')===0){navigator.serviceWorker.register('sw.js').catch(()=>{});}
+  window.__mao={get state(){return state},get chosen(){return chosen},press,sendHand,returnHand,relock};
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+
+</script>
+</body>
+</html>
